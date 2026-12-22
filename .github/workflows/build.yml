@@ -1,0 +1,31 @@
+name: Build Blocker
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        arch: [x64, x86]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: step-security/msvc-dev-cmd@v1
+        with:
+          arch: ${{ matrix.arch }}
+      - name: Configure
+        run: cmake -B build -G "NMake Makefiles"
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Upload DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: blocker-${{ matrix.arch }}
+          path: build/**/*.dll
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: injector-${{ matrix.arch }}
+          path: build/**/*.exe
